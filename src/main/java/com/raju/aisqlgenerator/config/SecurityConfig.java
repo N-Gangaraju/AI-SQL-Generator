@@ -6,38 +6,63 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import com.raju.aisqlgenerator.Service.JwtAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig 
 {
+	
+	private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+	public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+	    this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+	}
+	
 	@Bean
 	public PasswordEncoder passwordEncoder()
 	{
 		return new BCryptPasswordEncoder();
 	}
+	
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception
+	public SecurityFilterChain securityFilterChain(HttpSecurity http)
+	        throws Exception 
 	{
-		 http
-         .csrf(csrf -> csrf.disable())
 
-         .authorizeHttpRequests(auth -> auth
+	    http
+	        .csrf(csrf -> csrf.disable())
 
-             // Anyone can access registration
-             .requestMatchers(HttpMethod.POST,
-            		 "/api/auth/register",
-            		 "/api/auth/login"
-            		 ).permitAll()
+	        .sessionManagement(session ->
+	            session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+	        )
 
-             // Other endpoints require authentication
-             .anyRequest().authenticated()
-         )
+	        .authorizeHttpRequests(auth -> auth
 
-         .httpBasic(httpBasic ->{});
+	            .requestMatchers(
+	                HttpMethod.POST,
+	                "/api/auth/register",
+	                "/api/auth/login"
+	            ).permitAll()
 
-     return http.build();
+	            .anyRequest().authenticated()
+	        )
+
+	        .httpBasic(basic -> basic.disable())
+
+	        .formLogin(form -> form.disable())
+
+	        .addFilterBefore(
+	            jwtAuthenticationFilter,
+	            UsernamePasswordAuthenticationFilter.class
+	        );
+
+	    return http.build();
 	}
+	
 }

@@ -18,14 +18,14 @@ public class UserService
 {
 	private final UserRepo userrepo;
 	private  final PasswordEncoder passwordEncoder;
+	private final JwtService jwtService;
 	
-	public UserService(UserRepo userrepo, PasswordEncoder passwordEncoder) {
+	public UserService(UserRepo userrepo, PasswordEncoder passwordEncoder, JwtService jwtService) {
 		super();
 		this.userrepo = userrepo;
 		this.passwordEncoder = passwordEncoder;
+		this.jwtService = jwtService;
 	}
-
-
 	public UserResponse registerUser(RegisterRequest request)
 	{
 		if(userrepo.existsByEmail(request.getEmail()))
@@ -71,11 +71,11 @@ public class UserService
 				    "Invalid email or password"
 				);
 		}
-		
+		String token=jwtService.generateToken(user.getEmail());
 		return  new LoginResponse(user.getId(),
 				user.getName(),
 				user.getEmail(),
-				null);
+				token);
 	}
 	
 	

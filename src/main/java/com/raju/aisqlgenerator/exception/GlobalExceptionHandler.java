@@ -1,5 +1,6 @@
 package com.raju.aisqlgenerator.exception;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -24,6 +25,17 @@ public class GlobalExceptionHandler
 	        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
 	    }
 	
+	@ExceptionHandler(IllegalArgumentException.class)
+	public ResponseEntity<Map<String, Object>> handleIllegalArgument(
+	        IllegalArgumentException ex) {
+
+	    Map<String, Object> response = new HashMap<>();
+
+	    response.put("message", ex.getMessage());
+	    response.put("status", 400);
+
+	    return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+	}
 	@ExceptionHandler(ResponseStatusException.class)
 	public ResponseEntity<Map<String, Object>> handleResponseStatusException(
 	        ResponseStatusException ex) {
