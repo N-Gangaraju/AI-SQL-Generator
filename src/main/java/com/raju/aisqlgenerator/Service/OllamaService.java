@@ -1,6 +1,7 @@
 package com.raju.aisqlgenerator.Service;
 
 import com.raju.aisqlgenerator.Service.SchemaService;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -43,14 +44,18 @@ public class OllamaService
 
 		                %s
 
+		               
+
 		                RULES:
 
-		                1. Use only the provided tables and columns.
-		                2. Use primary and foreign key relationships
-		                   when generating JOIN queries.
-		                3. Support JOINs, subqueries, CTEs and window functions.
-		                4. Never invent table or column names.
-		                5. Return only SQL without Markdown.
+							1. Use only the provided tables and columns.
+							2. Use primary and foreign key relationships when generating JOIN queries.
+							3. Support JOINs, subqueries, CTEs and window functions.
+							4. Never invent table or column names.
+							5. Return ONLY the executable MySQL query.
+							6. Do NOT provide explanations, descriptions, comments, or introductions.
+							7. Do NOT use Markdown or code fences.
+							8. Your response must start directly with an SQL keyword such as SELECT, WITH, INSERT, UPDATE, or DELETE.
 
 		                USER QUESTION:
 
@@ -67,12 +72,14 @@ public class OllamaService
 
 		                RULES:
 
-		                1. Generate SQL even for hypothetical tables.
-		                2. Use appropriate table and column names
-		                   based on the user's question.
-		                3. Support JOINs, subqueries, CTEs and window functions.
-		                4. Use valid MySQL syntax.
-		                5. Return only SQL without Markdown.
+							1. Generate SQL even for hypothetical tables.
+							2. Use appropriate table and column names based on the user's question.
+							3. Support JOINs, subqueries, CTEs and window functions.
+							4. Use valid MySQL syntax.
+							5. Return ONLY the executable MySQL query.
+							6. Do NOT provide explanations, descriptions, comments, or introductions.
+							7. Do NOT use Markdown or code fences.
+							8. Your response must start directly with an SQL keyword such as SELECT, WITH, INSERT, UPDATE, or DELETE.
 
 		                USER QUESTION:
 

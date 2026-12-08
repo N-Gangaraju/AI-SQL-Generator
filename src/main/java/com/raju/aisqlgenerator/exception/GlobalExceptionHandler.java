@@ -1,6 +1,10 @@
 package com.raju.aisqlgenerator.exception;
 
 import java.util.HashMap;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -13,6 +17,9 @@ import org.springframework.web.server.ResponseStatusException;
 @RestControllerAdvice
 public class GlobalExceptionHandler 
 {
+	private static final Logger log =
+	        LoggerFactory.getLogger(GlobalExceptionHandler.class); 
+	
 	@ExceptionHandler(EmailAlreadyExistsException.class)
 	 public ResponseEntity<Map<String, Object>> handleEmailAlreadyExists(
 	            EmailAlreadyExistsException ex) {
@@ -50,6 +57,8 @@ public class GlobalExceptionHandler
 	
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<Map<String, Object>> handleGeneralException(Exception ex) {
+
+	    log.error("Unexpected error occurred:", ex);
 
 	    Map<String, Object> response = Map.of(
 	            "message", "Something went wrong. Please try again.",

@@ -1,120 +1,103 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import API from "../services/api";
+import CodeMirror from "@uiw/react-codemirror";
+import { sql } from "@codemirror/lang-sql";
+import { oneDark } from "@codemirror/theme-one-dark";
+import { format } from "sql-formatter";
 
 import {
-    FaBolt,
-    FaDatabase,
     FaCode,
-    FaHistory,
-    FaCog,
-    FaSignOutAlt,
-    FaUserCircle,
     FaCopy,
     FaMagic,
     FaTerminal,
-    FaMoon
+    FaMoon,
+    FaDatabase
 } from "react-icons/fa";
 
 function Dashboard() {
 
-    const navigate = useNavigate();
+    
 
     const user = JSON.parse(localStorage.getItem("user") || "{}");
 
     const [question, setQuestion] = useState("");
     const [mode, setMode] = useState("DATABASE");
 
-    const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        navigate("/login");
-    };
+    const [generatedSql, setGeneratedSql] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
-    const handleGenerate = () => {
-        if (!question.trim()) {
-            alert("Please enter your question first!");
-            return;
+   const handleFormat = () => {
+        if (!generatedSql) return;
+
+        try {
+            const formattedSql = format(generatedSql, {
+                language: "sql"
+            });
+
+            setGeneratedSql(formattedSql);
+        } catch (error) {
+            console.error("SQL Formatting Error:", error);
+            setError("Unable to format this SQL query.");
         }
-
-        alert("SQL generation API integration is our next step!");
     };
 
-    const handleCopy = () => {
-        navigator.clipboard.writeText("-- Your generated SQL will appear here.");
-        alert("Copied!");
-    };
+   const handleGenerate = async () => {
+
+    if (!question.trim()) {
+        alert("Please enter your question first!");
+        return;
+    }
+
+    try {
+        setLoading(true);
+        setError("");
+        setGeneratedSql("");
+
+        const response = await API.post("/api/sql/generate", {
+            question: question,
+            schemaMode: mode
+        });
+
+        setGeneratedSql(response.data.sql);
+
+    } catch (error) {
+
+        console.error("SQL Generation Error:", error);
+
+        setError(
+            error.response?.data?.message ||
+            "Unable to generate SQL. Please try again."
+        );
+
+    } finally {
+        setLoading(false);
+    }
+};
+
+    const handleCopy = async () => {
+
+    if (!generatedSql) {
+        alert("No SQL query available to copy!");
+        return;
+    }
+
+    await navigator.clipboard.writeText(generatedSql);
+
+    alert("SQL copied successfully!");
+};
 
     return (
-        <div className="dashboard-page">
 
-            {/* SIDEBAR */}
-
-            <aside className="dashboard-sidebar">
-
-                <div className="dashboard-brand">
-                    <div className="dashboard-brand-icon">
-                        <FaBolt />
-                    </div>
-                    <span>AI SQL <strong>Generator</strong></span>
-                </div>
-
-                <div className="sidebar-section">
-                    <p className="sidebar-heading">WORKSPACE</p>
-
-                    <div className="sidebar-link active">
-                        <FaTerminal />
-                        <span>SQL Generator</span>
-                    </div>
-
-                    <div className="sidebar-link">
-                        <FaHistory />
-                        <span>Query History</span>
-                    </div>
-
-                    <div className="sidebar-link">
-                        <FaDatabase />
-                        <span>Database Schema</span>
-                    </div>
-                </div>
-
-                <div className="sidebar-section">
-                    <p className="sidebar-heading">PREFERENCES</p>
-
-                    <div className="sidebar-link">
-                        <FaCog />
-                        <span>Settings</span>
-                    </div>
-                </div>
-
-                <div className="sidebar-bottom">
-
-                    <div className="sidebar-user">
-                        <FaUserCircle className="user-avatar" />
-
-                        <div>
-                            <strong>{user.name || "User"}</strong>
-                            <span>{user.email || "Welcome"}</span>
-                        </div>
-                    </div>
-
-                    <button className="logout-btn" onClick={handleLogout}>
-                        <FaSignOutAlt />
-                        Logout
-                    </button>
-
-                </div>
-
-            </aside>
-
-
-            {/* MAIN CONTENT */}
+        
+        
 
             <main className="dashboard-main">
 
                 {/* TOPBAR */}
 
                 <header className="dashboard-topbar">
-
+                    
                     <div>
                         <span className="breadcrumb">Workspace / </span>
                         <strong>SQL Generator</strong>
@@ -241,9 +224,10 @@ function Dashboard() {
                         <button
                             className="generate-btn"
                             onClick={handleGenerate}
+                            disabled={loading}
                         >
                             <FaMagic />
-                            Generate SQL
+                            {loading ? "Generating..." : "Generate SQL"}
                         </button>
 
                     </section>
@@ -265,8 +249,18 @@ function Dashboard() {
                             </div>
 
                             <button
+                                className="format-btn"
+                                onClick={handleFormat}
+                                disabled={!generatedSql || loading}
+                            >
+                                <FaMagic />
+                                Format SQL
+                            </button>
+
+                            <button
                                 className="copy-btn"
                                 onClick={handleCopy}
+                                disabled={!generatedSql || loading}
                             >
                                 <FaCopy />
                                 Copy
@@ -282,13 +276,25 @@ function Dashboard() {
                                 <span>QUERY OUTPUT</span>
                             </div>
 
-                            <pre>
-                                <code>
-                                    -- Your SQL query will appear here{"\n"}
-                                    -- Enter your requirement above{"\n"}
-                                    -- Click Generate SQL to get started.
-                                </code>
-                            </pre>
+                            <CodeMirror
+                                value={
+                                    loading
+                                        ? "Generating SQL... Please wait."
+                                        : error
+                                            ? error
+                                            : generatedSql || "-- Your SQL query will appear here\n-- Enter your requirement above\n-- Click Generate SQL to get started."
+                                }
+                                height="300px"
+                                extensions={[sql()]}
+                                theme={oneDark}
+                                readOnly={true}
+                                basicSetup={{
+                                    lineNumbers: true,
+                                    foldGutter: true,
+                                    highlightActiveLine: true,
+                                    autocompletion: true
+                                }}
+                            />
 
                         </div>
 
@@ -304,7 +310,7 @@ function Dashboard() {
 
             </main>
 
-        </div>
+        
     );
 }
 
