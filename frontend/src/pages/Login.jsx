@@ -1,9 +1,11 @@
 import React, { useState } from "react";
+import{useNavigate,Link} from "react-router-dom";
 import { FaBolt, FaEnvelope, FaLock, FaEye, FaEyeSlash, FaGoogle, FaGithub } from "react-icons/fa";
 import API from "../services/api";
 
 function Login() {
-
+    const navigate = useNavigate();
+    
     const [showPassword, setShowPassword] = useState(false);
 
     const [formData, setFormData] = useState({
@@ -37,7 +39,7 @@ function Login() {
 
        alert("Login successful!");
 
-        window.location.href = "/dashboard";
+        navigate("/dashboard");
 
     } catch (error) {
 
@@ -133,7 +135,7 @@ function Login() {
 
                             <p>
                                 Don't have an account?
-                                <a href="/register"> Sign up</a>
+                                <Link to="/register"> Sign up</Link>
                             </p>
 
                         </div>

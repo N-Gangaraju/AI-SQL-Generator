@@ -1,17 +1,12 @@
 import React, { useState } from "react";
-import {
-    FaBolt,
-    FaCheck,
-    FaGoogle,
-    FaGithub,
-    FaFacebookF
-} from "react-icons/fa";
-
+import { useNavigate, Link } from "react-router-dom";
+import { FaBolt, FaCheck, FaGoogle, FaGithub, FaFacebookF } from "react-icons/fa";
 import "../App.css";
 import API from "../services/api";
 
 function Register() {
 
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         name: "",
         email: "",
@@ -31,9 +26,13 @@ function Register() {
     try {
         const response = await API.post("/api/auth/register", formData);
 
+        
         alert("Registration successful!");
 
         console.log("Registered User:", response.data);
+
+        navigate("/login");
+        
 
     } catch (error) {
 
@@ -144,7 +143,7 @@ function Register() {
 
                             <p>
                                 Already have an account?
-                                <a href="/login"> Log in</a>
+                                <Link to="/login"> Login</Link>
                             </p>
 
                         </div>
